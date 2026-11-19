@@ -17,6 +17,7 @@ enum UserRole {
   ADMIN
   TEACHER
   STUDENT
+  INSTITUTE
 }
 
 enum LeadStatus {
@@ -49,6 +50,7 @@ model User {
 
   teacher       Teacher?
   student       Student?
+  institute     Institute?
   supportTickets SupportTicket[]
 }
 
@@ -342,4 +344,108 @@ model TutorAvailability {
   endTime     String    // e.g. "17:00"
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+}
+
+// ===========================================
+// INSTITUTION / COACHING CENTRE MODELS (Justdial Style)
+// ===========================================
+
+enum InstituteType {
+  COACHING_CENTRE
+  ACADEMY
+  COLLEGE_PREP
+  PRESCHOOL_DAYCARE
+  ACTIVITY_STUDIO
+  TRAINING_INSTITUTE
+}
+
+model Institute {
+  id                  String        @id @default(cuid())
+  userId              String        @unique
+  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institutionName     String
+  institutionType     InstituteType @default(COACHING_CENTRE)
+  registrationNumber  String?
+  yearEstablished     Int?
+  tagline             String?
+  about               String?       @db.Text
+  website             String?
+  contactPersonName   String?
+  contactPersonDesignation String?
+  alternatePhone      String?
+  whatsappNumber      String?
+  operatingHours      String?       // JSON e.g. {"mon_sat": "08:00 - 20:00", "sun": "Closed"}
+  amenities           String?       // JSON array e.g. ["AC Classrooms", "Study Material", "Mock Tests", "WiFi", "Library", "Transport"]
+  branches            String?       // JSON array of branch locations
+  coverPhoto          String?
+  photos              String?       // JSON array of gallery image URLs
+  brochureUrl         String?
+  verificationDocument String?
+  isVerified          Boolean       @default(false)
+  isApproved          Boolean       @default(false)
+  approvedAt          DateTime?
+  subscriptionStatus  String        @default("none") // none, trial, active, expired
+  subscriptionEnd     DateTime?
+  views               Int           @default(0)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  courses             InstituteCourse[]
+  faculty             InstituteFaculty[]
+  enquiries           InstituteEnquiry[]
+}
+
+model InstituteCourse {
+  id            String    @id @default(cuid())
+  instituteId   String
+  institute     Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  courseName    String
+  category      String    // e.g. "Competitive Exam", "Board Preparation", "Extracurricular"
+  targetClasses String?   // JSON array e.g. ["Class 10", "Class 11", "Class 12"]
+  duration      String?   // e.g. "1 Year", "6 Months", "Crash Course"
+  batchTiming   String?   // e.g. "Morning 6:00 - 8:00 AM" or "Evening 5:00 - 7:00 PM"
+  mode          String    @default("Classroom / Offline") // Offline, Online, Hybrid
+  feeAmount     Int?
+  feePeriod     String?   // "per month", "per year", "full course"
+  description   String?   @db.Text
+  syllabusOverview String? @db.Text
+  seatsAvailable Int?
+  isAdmissionOpen Boolean @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  enquiries     InstituteEnquiry[]
+}
+
+model InstituteFaculty {
+  id            String    @id @default(cuid())
+  instituteId   String
+  institute     Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  name          String
+  designation   String    // e.g. "Senior Physics Faculty", "Head Chess Coach"
+  qualification String    // e.g. "M.Sc Physics (IIT Madras)"
+  experience    String    // e.g. "12 Years"
+  specialization String?  // e.g. "JEE Advanced Mechanics"
+  photo         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model InstituteEnquiry {
+  id            String           @id @default(cuid())
+  instituteId   String
+  institute     Institute        @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  courseId      String?
+  course        InstituteCourse? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  studentName   String
+  parentName    String?
+  phone         String
+  email         String?
+  studentClass  String?
+  locality      String?
+  message       String?          @db.Text
+  status        LeadStatus       @default(PENDING) // PENDING, CONTACTED, CONVERTED, REJECTED
+  notes         String?          @db.Text
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 }

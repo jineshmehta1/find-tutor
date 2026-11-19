@@ -25,3 +25,4 @@ export function getRequestBaseUrl(): string {
     "https://aacharya-tutor.vercel.app"
   );
 }
+

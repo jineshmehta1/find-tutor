@@ -16,6 +16,7 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
   const isDashboard = 
     pathname.startsWith("/student") || 
     pathname.startsWith("/teacher") || 
+    pathname.startsWith("/institute") || 
     pathname.startsWith("/admin") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup");

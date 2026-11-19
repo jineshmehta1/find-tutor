@@ -4,9 +4,9 @@ import { useState } from "react";
 import { signIn, getSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Lock, Mail, User, GraduationCap, ShieldCheck, Sparkles, ChevronLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { Lock, Mail, User, GraduationCap, ShieldCheck, Sparkles, ChevronLeft, ArrowRight, Eye, EyeOff, Building2 } from "lucide-react";
 
-type UserRole = "STUDENT" | "TEACHER" | "ADMIN";
+type UserRole = "STUDENT" | "TEACHER" | "INSTITUTE" | "ADMIN";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,6 +27,7 @@ export default function LoginPage() {
     switch (role) {
       case "ADMIN": return "/admin";
       case "TEACHER": return "/teacher";
+      case "INSTITUTE": return "/institute";
       case "STUDENT": return "/student";
       default: return "/";
     }
@@ -37,7 +38,7 @@ export default function LoginPage() {
     setError("");
 
     if (!selectedRole) {
-      setError("Please select whether you are logging in as Student / Parent, Teacher, or Admin.");
+      setError("Please select whether you are logging in as Student / Parent, Teacher, Institute, or Admin.");
       return;
     }
 
@@ -79,6 +80,12 @@ export default function LoginPage() {
       label: "Teacher",
       icon: User,
       description: "Student Leads"
+    },
+    {
+      id: "INSTITUTE" as UserRole,
+      label: "Institute",
+      icon: Building2,
+      description: "Coaching & Academy"
     },
     {
       id: "ADMIN" as UserRole,
@@ -127,7 +134,7 @@ export default function LoginPage() {
           {/* Role selector */}
           <div className="space-y-2">
             <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider">I am logging in as</label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {roles.map((role) => {
                 const Icon = role.icon;
                 const isSelected = selectedRole === role.id;

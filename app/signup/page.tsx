@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { GraduationCap, User, ArrowRight, Sparkles, ChevronLeft } from "lucide-react";
+import { GraduationCap, User, ArrowRight, Sparkles, ChevronLeft, Building2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 function SignupContent() {
@@ -38,6 +38,17 @@ function SignupContent() {
             description: "Grow your teaching practice",
             features: ["Showcase your expertise", "Receive local student leads", "Manage your profile & reviews"],
         },
+        {
+            id: "institute",
+            label: "Coaching / Institute",
+            icon: Building2,
+            href: getRoleHref("/signup/institute"),
+            color: "from-blue-600 to-indigo-600",
+            bgColor: "bg-blue-500/10",
+            borderColor: "border-blue-500/25",
+            description: "List your academy or coaching centre",
+            features: ["List multiple courses & batches", "Receive direct student enquiries", "Faculty & facility showcase"],
+        },
     ];
 
     return (
@@ -65,7 +76,7 @@ function SignupContent() {
             </div>
 
             {/* Role Cards Area */}
-            <div className="flex-grow flex flex-col justify-center items-center relative z-10 py-6 sm:py-10 max-w-4xl mx-auto w-full">
+            <div className="flex-grow flex flex-col justify-center items-center relative z-10 py-6 sm:py-10 max-w-5xl mx-auto w-full">
                 
                 {/* Header */}
                 <div className="text-center mb-8 sm:mb-10 space-y-3">
@@ -78,7 +89,7 @@ function SignupContent() {
                 </div>
 
                 {/* Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 w-full">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 w-full">
                     {roles.map((role) => {
                         const Icon = role.icon;
                         return (

@@ -10,7 +10,7 @@ declare module "next-auth" {
     id: string;
     name: string;
     email: string;
-    role: "ADMIN" | "TEACHER" | "STUDENT";
+    role: "ADMIN" | "TEACHER" | "STUDENT" | "INSTITUTE";
     isApproved?: boolean;
   }
   interface Session {
@@ -21,7 +21,7 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     id: string;
-    role: "ADMIN" | "TEACHER" | "STUDENT";
+    role: "ADMIN" | "TEACHER" | "STUDENT" | "INSTITUTE";
     isApproved?: boolean;
   }
 }
@@ -41,7 +41,7 @@ export const authOptions: NextAuthOptions = {
         }
 
         const rawEmail = credentials.email.trim().toLowerCase();
-        const selectedRole = credentials.role as "ADMIN" | "TEACHER" | "STUDENT" | undefined;
+        const selectedRole = credentials.role as "ADMIN" | "TEACHER" | "STUDENT" | "INSTITUTE" | undefined;
 
         // Check for legacy admin login (environment variables)
         if (
@@ -72,6 +72,7 @@ export const authOptions: NextAuthOptions = {
           include: {
             teacher: true,
             student: true,
+            institute: true,
           },
         });
 
@@ -89,10 +90,13 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        // Check approval status for teachers
-        const isApproved = user.role === "TEACHER"
-          ? user.teacher?.isApproved ?? false
-          : true;
+        // Check approval status for teachers and institutes
+        let isApproved = true;
+        if (user.role === "TEACHER") {
+          isApproved = user.teacher?.isApproved ?? false;
+        } else if (user.role === "INSTITUTE") {
+          isApproved = user.institute?.isApproved ?? false;
+        }
 
         return {
           id: user.id,
@@ -135,13 +139,19 @@ export const authOptions: NextAuthOptions = {
       else if (token.email && (account?.provider === "google" || !token.role)) {
         const dbUser = await prisma.user.findUnique({
           where: { email: token.email },
-          include: { teacher: true, student: true }
+          include: { teacher: true, student: true, institute: true }
         });
 
         if (dbUser) {
           token.id = dbUser.id;
           token.role = dbUser.role;
-          token.isApproved = dbUser.role === "TEACHER" ? dbUser.teacher?.isApproved : true;
+          if (dbUser.role === "TEACHER") {
+            token.isApproved = dbUser.teacher?.isApproved ?? false;
+          } else if (dbUser.role === "INSTITUTE") {
+            token.isApproved = dbUser.institute?.isApproved ?? false;
+          } else {
+            token.isApproved = true;
+          }
         } else {
           // If user doesn't exist in DB, token.role stays undefined
           // This will trigger middleware redirect to /login

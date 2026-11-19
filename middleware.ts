@@ -18,9 +18,10 @@ export async function middleware(req: NextRequest) {
   const isAdminPath = pathname.startsWith("/admin");
   const isTeacherPath = pathname.startsWith("/teacher");
   const isStudentPath = pathname.startsWith("/student");
+  const isInstitutePath = pathname.startsWith("/institute");
 
   // Redirect unauthenticated users trying to access protected routes
-  if ((isAdminPath || isTeacherPath || isStudentPath) && !token) {
+  if ((isAdminPath || isTeacherPath || isStudentPath || isInstitutePath) && !token) {
     const url = new URL("/login", req.url);
     url.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(url);
@@ -44,6 +45,11 @@ export async function middleware(req: NextRequest) {
     if (isStudentPath && role !== "STUDENT") {
       return NextResponse.redirect(new URL("/login", req.url));
     }
+
+    // Institute routes - only institutes or admin can access
+    if (isInstitutePath && role !== "INSTITUTE" && role !== "ADMIN") {
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
   }
 
   return NextResponse.next();
@@ -54,6 +60,7 @@ export const config = {
     "/admin/:path*",
     "/teacher/:path*",
     "/student/:path*",
+    "/institute/:path*",
     "/api/:path*",
   ],
 };

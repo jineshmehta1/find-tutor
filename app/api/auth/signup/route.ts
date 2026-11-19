@@ -49,6 +49,46 @@ const studentSchema = baseUserSchema.extend({
     subjects: z.array(z.string()).min(1, "At least one subject of interest required"),
 });
 
+const instituteSchema = baseUserSchema.extend({
+    role: z.literal("INSTITUTE"),
+    institutionName: z.string().min(2, "Institution name is required"),
+    institutionType: z.enum([
+        "COACHING_CENTRE",
+        "ACADEMY",
+        "COLLEGE_PREP",
+        "PRESCHOOL_DAYCARE",
+        "ACTIVITY_STUDIO",
+        "TRAINING_INSTITUTE"
+    ]).default("COACHING_CENTRE"),
+    registrationNumber: z.string().optional(),
+    yearEstablished: z.number().optional(),
+    tagline: z.string().optional(),
+    about: z.string().optional(),
+    website: z.string().optional(),
+    contactPersonName: z.string().optional(),
+    contactPersonDesignation: z.string().optional(),
+    alternatePhone: z.string().optional(),
+    whatsappNumber: z.string().optional(),
+    operatingHours: z.string().optional(),
+    amenities: z.array(z.string()).optional(),
+    branches: z.array(z.string()).optional(),
+    coverPhoto: z.string().optional(),
+    photos: z.array(z.string()).optional(),
+    brochureUrl: z.string().optional(),
+    verificationDocument: z.string().optional(),
+    initialCourses: z.array(z.object({
+        courseName: z.string().min(1),
+        category: z.string().default("General"),
+        targetClasses: z.array(z.string()).optional(),
+        duration: z.string().optional(),
+        batchTiming: z.string().optional(),
+        mode: z.string().default("Classroom / Offline"),
+        feeAmount: z.number().optional(),
+        feePeriod: z.string().optional(),
+        description: z.string().optional(),
+    })).optional(),
+});
+
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
@@ -60,9 +100,11 @@ export async function POST(request: NextRequest) {
             validatedData = teacherSchema.parse(body);
         } else if (role === "STUDENT") {
             validatedData = studentSchema.parse(body);
+        } else if (role === "INSTITUTE") {
+            validatedData = instituteSchema.parse(body);
         } else {
             return NextResponse.json(
-                { error: "Invalid role. Must be TEACHER or STUDENT" },
+                { error: "Invalid role. Must be TEACHER, STUDENT, or INSTITUTE" },
                 { status: 400 }
             );
         }
@@ -209,6 +251,90 @@ export async function POST(request: NextRequest) {
                     email: user.email,
                     role: user.role,
                     isApproved: false,
+                },
+            });
+        } else if (role === "INSTITUTE") {
+            const instData = validatedData as z.infer<typeof instituteSchema>;
+
+            let finalLat = instData.latitude ?? null;
+            let finalLng = instData.longitude ?? null;
+
+            if (finalLat === null || finalLng === null) {
+                const coords = await geocodeAddressToCoords(instData.address);
+                if (coords) {
+                    finalLat = coords.latitude;
+                    finalLng = coords.longitude;
+                }
+            }
+
+            const user = await prisma.user.create({
+                data: {
+                    name: instData.institutionName.trim(),
+                    email: normalizedEmail,
+                    phone: normalizedPhone,
+                    password: hashedPassword,
+                    dob: instData.dob,
+                    address: instData.address,
+                    profilePhoto: instData.profilePhoto,
+                    latitude: finalLat,
+                    longitude: finalLng,
+                    role: "INSTITUTE",
+                    accountCreator: instData.accountCreator || "institute",
+                    gender: instData.gender,
+                    preferredLanguage: instData.preferredLanguage,
+                    securityQuestion: instData.securityQuestion,
+                    securityAnswer: instData.securityAnswer,
+                    institute: {
+                        create: {
+                            institutionName: instData.institutionName.trim(),
+                            institutionType: instData.institutionType,
+                            registrationNumber: instData.registrationNumber,
+                            yearEstablished: instData.yearEstablished,
+                            tagline: instData.tagline,
+                            about: instData.about,
+                            website: instData.website,
+                            contactPersonName: instData.contactPersonName || instData.name,
+                            contactPersonDesignation: instData.contactPersonDesignation || "Owner / Director",
+                            alternatePhone: instData.alternatePhone,
+                            whatsappNumber: instData.whatsappNumber || normalizedPhone,
+                            operatingHours: instData.operatingHours,
+                            amenities: instData.amenities ? JSON.stringify(instData.amenities) : undefined,
+                            branches: instData.branches ? JSON.stringify(instData.branches) : undefined,
+                            coverPhoto: instData.coverPhoto,
+                            photos: instData.photos ? JSON.stringify(instData.photos) : undefined,
+                            brochureUrl: instData.brochureUrl,
+                            verificationDocument: instData.verificationDocument,
+                            isApproved: true, // Allow instant access or configure pending
+                            isVerified: false,
+                            courses: instData.initialCourses && instData.initialCourses.length > 0 ? {
+                                create: instData.initialCourses.map(c => ({
+                                    courseName: c.courseName,
+                                    category: c.category,
+                                    targetClasses: c.targetClasses ? JSON.stringify(c.targetClasses) : undefined,
+                                    duration: c.duration,
+                                    batchTiming: c.batchTiming,
+                                    mode: c.mode,
+                                    feeAmount: c.feeAmount,
+                                    feePeriod: c.feePeriod,
+                                    description: c.description,
+                                }))
+                            } : undefined,
+                        },
+                    },
+                },
+                include: {
+                    institute: true,
+                },
+            });
+
+            return NextResponse.json({
+                message: "Institute registered successfully!",
+                user: {
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                    isApproved: true,
                 },
             });
         } else {

@@ -154,6 +154,8 @@ const Header: React.FC = () => {
                         ? "/admin"
                         : session.user.role === "TEACHER"
                         ? "/teacher"
+                        : session.user.role === "INSTITUTE"
+                        ? "/institute"
                         : "/student"
                     }
                     className="px-4 py-2 text-sm font-bold text-slate-700 hover:text-amber-500 transition-all flex items-center gap-1.5"
@@ -269,6 +271,8 @@ const Header: React.FC = () => {
                       ? "/admin"
                       : session.user.role === "TEACHER"
                       ? "/teacher"
+                      : session.user.role === "INSTITUTE"
+                      ? "/institute"
                       : "/student"
                   }
                   onClick={() => setIsMobileMenuOpen(false)}

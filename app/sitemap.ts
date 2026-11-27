@@ -63,6 +63,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    {
+      url: `${baseUrl}/signup/institute`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/for-tutors`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/for-coaches`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/for-institutes`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/institutes`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
   ];
 
   // Dynamically include all approved tutor profile pages
@@ -89,5 +119,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Failed to fetch approved teachers for sitemap:", error);
   }
 
-  return [...staticRoutes, ...tutorRoutes];
+  // Dynamically include all verified institute profile pages
+  let instituteRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const approvedInstitutes = await prisma.institute.findMany({
+      where: { isApproved: true },
+      select: {
+        id: true,
+        updatedAt: true,
+      },
+      orderBy: {
+        updatedAt: "desc",
+      },
+    });
+
+    instituteRoutes = approvedInstitutes.map((inst) => ({
+      url: `${baseUrl}/institute/${encodeURIComponent(inst.id)}`,
+      lastModified: inst.updatedAt || now,
+      changeFrequency: "weekly",
+      priority: 0.75,
+    }));
+  } catch (error) {
+    console.error("Failed to fetch approved institutes for sitemap:", error);
+  }
+
+  return [...staticRoutes, ...tutorRoutes, ...instituteRoutes];
 }

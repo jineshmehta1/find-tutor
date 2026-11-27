@@ -6,11 +6,14 @@ import Link from "next/link";
 import {
     Building2, MapPin, Phone, Mail, Lock, Eye, EyeOff,
     CheckCircle2, ArrowRight, ArrowLeft, Loader2, Sparkles,
-    BookOpen, Users, Clock, Globe, ShieldCheck, Award, Layers
+    BookOpen, Users, Clock, Globe, ShieldCheck, Award, Layers, Upload, ImageIcon
 } from "lucide-react";
 import { toast } from "sonner";
 import MapLocationPicker from "@/components/ui/DynamicMapPicker";
-import StructuredAddressForm from "@/components/ui/DynamicStructuredAddressForm";
+import StructuredAddressForm, { type StructuredAddressData } from "@/components/ui/DynamicStructuredAddressForm";
+
+const CLOUDINARY_CLOUD_NAME = "dx2o9yq2t";
+const CLOUDINARY_UPLOAD_PRESET = "gallery";
 
 const INSTITUTE_TYPES = [
     { value: "COACHING_CENTRE", label: "Coaching Centre / Tuition Institute" },
@@ -41,6 +44,8 @@ export default function InstituteSignupPage() {
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
+    const [uploadingLogo, setUploadingLogo] = useState(false);
+    const [uploadingCover, setUploadingCover] = useState(false);
 
     // Form State
     const [formData, setFormData] = useState({
@@ -52,6 +57,8 @@ export default function InstituteSignupPage() {
         registrationNumber: "",
         website: "",
         about: "",
+        profilePhoto: "",
+        coverPhoto: "",
         
         // Contact details
         name: "", // Director / Owner name (User.name)
@@ -153,6 +160,35 @@ export default function InstituteSignupPage() {
         }
     };
 
+    const handleImageUpload = async (file: File, target: "profilePhoto" | "coverPhoto") => {
+        if (!file.type.startsWith("image/")) {
+            toast.error("Please select an image file");
+            return;
+        }
+        if (target === "profilePhoto") setUploadingLogo(true);
+        else setUploadingCover(true);
+
+        try {
+            const form = new FormData();
+            form.append("file", file);
+            form.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            form.append("folder", "institutes");
+            const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+                method: "POST",
+                body: form,
+            });
+            if (!res.ok) throw new Error("Upload failed");
+            const data = await res.json();
+            setFormData(prev => ({ ...prev, [target]: data.secure_url }));
+            toast.success(target === "profilePhoto" ? "Institute logo uploaded!" : "Cover image uploaded!");
+        } catch {
+            toast.error("Image upload failed. Please try again.");
+        } finally {
+            if (target === "profilePhoto") setUploadingLogo(false);
+            else setUploadingCover(false);
+        }
+    };
+
     const handleSubmit = async () => {
         setLoading(true);
         try {
@@ -168,6 +204,8 @@ export default function InstituteSignupPage() {
                 registrationNumber: formData.registrationNumber.trim() || undefined,
                 website: formData.website.trim() || undefined,
                 about: formData.about.trim() || undefined,
+                profilePhoto: formData.profilePhoto || undefined,
+                coverPhoto: formData.coverPhoto || undefined,
                 contactPersonName: formData.name.trim() || formData.institutionName.trim(),
                 contactPersonDesignation: formData.contactPersonDesignation,
                 email: formData.email.trim().toLowerCase(),
@@ -417,6 +455,73 @@ export default function InstituteSignupPage() {
                                 </div>
                             </div>
 
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="space-y-1">
+                                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">Website URL (Optional)</label>
+                                    <div className="relative">
+                                        <Globe className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                                        <input
+                                            type="url"
+                                            placeholder="https://yourinstitute.com"
+                                            value={formData.website}
+                                            onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 bg-slate-50/50"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">Registration Number (Optional)</label>
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. REG-2024-XXXX"
+                                        value={formData.registrationNumber}
+                                        onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value })}
+                                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 bg-slate-50/50"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="space-y-1">
+                                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">Institute Logo (Optional)</label>
+                                    <label className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 hover:bg-slate-100 cursor-pointer transition-all">
+                                        <span className="text-xs font-bold text-slate-600 flex items-center gap-2 truncate">
+                                            {uploadingLogo ? <Loader2 className="w-4 h-4 animate-spin text-blue-600" /> : <Upload className="w-4 h-4 text-blue-600" />}
+                                            {formData.profilePhoto ? "Logo Uploaded ✓" : uploadingLogo ? "Uploading..." : "Upload Logo Image"}
+                                        </span>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={(e) => {
+                                                const f = e.target.files?.[0];
+                                                if (f) handleImageUpload(f, "profilePhoto");
+                                            }}
+                                        />
+                                    </label>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">Cover Banner Image (Optional)</label>
+                                    <label className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 hover:bg-slate-100 cursor-pointer transition-all">
+                                        <span className="text-xs font-bold text-slate-600 flex items-center gap-2 truncate">
+                                            {uploadingCover ? <Loader2 className="w-4 h-4 animate-spin text-blue-600" /> : <ImageIcon className="w-4 h-4 text-blue-600" />}
+                                            {formData.coverPhoto ? "Cover Uploaded ✓" : uploadingCover ? "Uploading..." : "Upload Cover Image"}
+                                        </span>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={(e) => {
+                                                const f = e.target.files?.[0];
+                                                if (f) handleImageUpload(f, "coverPhoto");
+                                            }}
+                                        />
+                                    </label>
+                                </div>
+                            </div>
+
                             <div className="space-y-1">
                                 <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">About the Institution / History</label>
                                 <textarea
@@ -436,13 +541,16 @@ export default function InstituteSignupPage() {
                             <div className="space-y-1">
                                 <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">Centre Address &amp; Landmarks</label>
                                 <StructuredAddressForm
-                                    value={formData.address}
-                                    onChange={(addr, lat, lng) => {
+                                    initialAddress={formData.address}
+                                    initialLat={formData.latitude}
+                                    initialLng={formData.longitude}
+                                    accentColor="blue"
+                                    onAddressChange={(data: StructuredAddressData) => {
                                         setFormData(prev => ({
                                             ...prev,
-                                            address: addr,
-                                            latitude: lat ?? prev.latitude,
-                                            longitude: lng ?? prev.longitude,
+                                            address: data.fullAddress || prev.address,
+                                            latitude: data.latitude ?? prev.latitude,
+                                            longitude: data.longitude ?? prev.longitude,
                                         }));
                                     }}
                                 />

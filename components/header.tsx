@@ -64,6 +64,7 @@ const Header: React.FC = () => {
     { name: "Home", href: "/" },
     { name: "Find Tutors", href: "/find-tutor-nearby" },
     { name: "Find Coaches", href: "/find-tutor-nearby?type=coach" },
+    { name: "Institutes", href: "/institutes" },
     { name: "How It Works", href: "/#how-it-works" },
     { name: "About Us", href: "/about" },
     { name: "FAQs", href: "/faqs" },

@@ -13,10 +13,11 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
   const pathname = usePathname();
   
   // Exclude Header and Footer from dashboard, login, and signup paths
+  // Note: /institutes (public search) and /institute/[id] (public profile) MUST keep Header & Footer!
   const isDashboard = 
     pathname.startsWith("/student") || 
     pathname.startsWith("/teacher") || 
-    pathname.startsWith("/institute") || 
+    pathname === "/institute" || 
     pathname.startsWith("/admin") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup");

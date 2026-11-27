@@ -8,7 +8,7 @@ import {
   Search, MapPin, Star, GraduationCap, Users, ShieldCheck,
   Sparkles, BookOpen, Music, Code, Beaker, Swords, ArrowRight,
   MessageSquare, Laptop, ChevronRight, Palette, Activity,
-  BrainCircuit, Clock, Locate, Phone
+  BrainCircuit, Clock, Locate, Phone, Building2
 } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -551,62 +551,114 @@ export default function HomePage() {
       {/* 2. SUB-HERO SPLIT BANNERS */}
       <section className="py-12 bg-white border-b border-slate-100">
         <div className="max-w-[1400px] mx-auto px-4 md:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
 
-            {/* Banner 1: For Students & Parents */}
-            <div className="bg-[#fff9e6] rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col sm:flex-row items-start gap-4 sm:gap-5 border-2 border-amber-200/80 hover:border-amber-300 shadow-md hover:shadow-xl transition-all duration-300">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-amber-500 rounded-2xl sm:rounded-full flex items-center justify-center shrink-0 text-slate-950 shadow-md">
-                <BookOpen className="w-6 h-6 sm:w-7 sm:h-7" />
-              </div>
-              <div className="space-y-4 w-full text-left">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider mb-2 border border-amber-200">
-                    <span>Verified Nearby Mentors</span>
+              {/* Banner 1: For Academic Tutors */}
+              <div className="bg-[#fff9e6] rounded-3xl p-5 sm:p-6 md:p-7 flex flex-col justify-between border-2 border-amber-200/80 hover:border-amber-300 shadow-sm hover:shadow-xl transition-all duration-300 group">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="w-12 h-12 bg-amber-500 rounded-2xl flex items-center justify-center text-slate-950 shadow-md group-hover:scale-105 transition-transform">
+                      <BookOpen className="w-6 h-6" />
+                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-200/70 text-amber-950">
+                      Academics
+                    </span>
                   </div>
-                  <h3 className="text-lg md:text-xl font-black text-slate-900 leading-tight">For Students &amp; Parents</h3>
-                  <p className="text-slate-600 text-xs md:text-sm font-medium mt-1">
-                    Find verified tutors and certified coaches nearby for the best personalized learning experience.
-                  </p>
-                </div>
-                <button
-                  onClick={() => router.push("/find-tutor-nearby")}
-                  className="w-full sm:w-auto px-6 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs uppercase tracking-widest rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm cursor-pointer"
-                >
-                  <span>Browse Tutors &amp; Coaches</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Banner 2: Couldn't Find Tutors? Post Your Requirement Here */}
-            <div className="bg-gradient-to-br from-[#fffdf5] via-amber-50/60 to-amber-100/40 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col sm:flex-row items-start gap-4 sm:gap-5 border-2 border-amber-300 hover:border-amber-400 shadow-md hover:shadow-xl transition-all duration-300 relative overflow-hidden group">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-[#ffb800] rounded-2xl sm:rounded-full flex items-center justify-center shrink-0 text-slate-950 shadow-md">
-                <Sparkles className="w-6 h-6 sm:w-7 sm:h-7" />
-              </div>
-              <div className="space-y-4 w-full text-left">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-950 text-[10px] font-black uppercase tracking-wider mb-2 border border-amber-300/80">
-                    <Sparkles className="w-3 h-3 text-amber-700" />
-                    <span>Free Matching Service</span>
+                  <div>
+                    <h3 className="text-lg font-black text-slate-900 leading-tight">Academic Tutors</h3>
+                    <p className="text-slate-600 text-xs font-medium mt-1 leading-relaxed">
+                      CBSE, ICSE, State Board, intermediate &amp; 1-on-1 home tuition across school subjects.
+                    </p>
                   </div>
-                  <h3 className="text-lg md:text-xl font-black text-slate-950 leading-tight">
-                    Couldn&apos;t Find Tutors? <span className="text-amber-600">Post Your Requirement Here</span>
-                  </h3>
-                  <p className="text-slate-600 text-xs md:text-sm font-medium mt-1">
-                    Tell us what subject or skill you need, and our academic coordinator will match you with verified tutors within 2 hours.
-                  </p>
                 </div>
-                <button
-                  onClick={() => router.push("/request-tutor")}
-                  className="w-full sm:w-auto px-6 py-3 bg-[#0a1829] hover:bg-[#ffb800] hover:text-slate-950 text-white font-black text-xs uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer"
-                >
-                  <span>Post Requirement Here</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="pt-4 flex items-center gap-2">
+                  <button
+                    onClick={() => router.push("/find-tutor-nearby")}
+                    className="flex-1 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                  >
+                    <span>Find Tutors</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => router.push("/for-tutors")}
+                    className="px-3 py-2.5 bg-white border border-amber-200 hover:bg-amber-50 text-slate-700 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                  >
+                    Teach
+                  </button>
+                </div>
               </div>
-            </div>
 
-          </div>
+              {/* Banner 2: For Activity & Skill Coaches */}
+              <div className="bg-[#f5f7ff] rounded-3xl p-5 sm:p-6 md:p-7 flex flex-col justify-between border-2 border-indigo-200/80 hover:border-indigo-300 shadow-sm hover:shadow-xl transition-all duration-300 group">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                      <Swords className="w-6 h-6" />
+                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900">
+                      Co-Curriculars
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-slate-900 leading-tight">Activity &amp; Skill Coaches</h3>
+                    <p className="text-slate-600 text-xs font-medium mt-1 leading-relaxed">
+                      Chess mentors, robotics trainers, abacus instructors, coding, yoga, music &amp; arts.
+                    </p>
+                  </div>
+                </div>
+                <div className="pt-4 flex items-center gap-2">
+                  <button
+                    onClick={() => router.push("/find-tutor-nearby?type=coach")}
+                    className="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                  >
+                    <span>Find Coaches</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => router.push("/for-coaches")}
+                    className="px-3 py-2.5 bg-white border border-indigo-200 hover:bg-indigo-50 text-slate-700 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                  >
+                    Coach
+                  </button>
+                </div>
+              </div>
+
+              {/* Banner 3: Coaching Centres & Institutes */}
+              <div className="bg-[#f0fbf6] rounded-3xl p-5 sm:p-6 md:p-7 flex flex-col justify-between border-2 border-emerald-200/80 hover:border-emerald-300 shadow-sm hover:shadow-xl transition-all duration-300 group">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="w-12 h-12 bg-emerald-600 rounded-2xl flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                      <Building2 className="w-6 h-6" />
+                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">
+                      Institutions
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-slate-900 leading-tight">Coaching Centres &amp; Academies</h3>
+                    <p className="text-slate-600 text-xs font-medium mt-1 leading-relaxed">
+                      Explore structured learning programmes, test prep batches, and verified centres near you.
+                    </p>
+                  </div>
+                </div>
+                <div className="pt-4 flex items-center gap-2">
+                  <button
+                    onClick={() => router.push("/institutes")}
+                    className="flex-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                  >
+                    <span>Browse Centres</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => router.push("/for-institutes")}
+                    className="px-3 py-2.5 bg-white border border-emerald-200 hover:bg-emerald-50 text-slate-700 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                  >
+                    List Centre
+                  </button>
+                </div>
+              </div>
+
+            </div>
         </div>
       </section>
 
@@ -1073,11 +1125,14 @@ export default function HomePage() {
             <div className="absolute right-0 bottom-0 w-[40%] h-[150%] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.03] rotate-12 pointer-events-none" />
 
             <div className="space-y-4 max-w-xl text-left font-sans w-full lg:w-auto">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-400 text-[10px] font-black uppercase tracking-wider">
+                <span>Educator &amp; Centre Partner Hub</span>
+              </div>
               <h3 className="text-2xl md:text-3.5xl font-black tracking-tight leading-tight">
-                Are you a Teacher or Coach?
+                Are you a Teacher, Coach, or Institute?
               </h3>
               <p className="text-xs md:text-sm text-slate-300 font-medium leading-relaxed">
-                Join AACHARYA and connect with thousands of students and parents looking for quality education and skill development.
+                Join AACHARYA and connect with thousands of students and parents looking for home tutors, activity coaching, and structured learning programmes.
               </p>
             </div>
 
@@ -1097,15 +1152,15 @@ export default function HomePage() {
                   <MapPin className="w-4 h-4 text-amber-500" />
                 </div>
                 <h5 className="font-extrabold text-[11px] uppercase tracking-wider">Get More</h5>
-                <p className="text-[10px] text-slate-400 font-bold">Students Nearby</p>
+                <p className="text-[10px] text-slate-400 font-bold">Local Leads</p>
               </div>
 
               <div className="space-y-1">
                 <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center mb-2">
-                  <Laptop className="w-4 h-4 text-amber-500" />
+                  <Building2 className="w-4 h-4 text-amber-500" />
                 </div>
-                <h5 className="font-extrabold text-[11px] uppercase tracking-wider">Flexible</h5>
-                <p className="text-[10px] text-slate-400 font-bold">Teaching Options</p>
+                <h5 className="font-extrabold text-[11px] uppercase tracking-wider">Institute</h5>
+                <p className="text-[10px] text-slate-400 font-bold">Course Listings</p>
               </div>
 
               <div className="space-y-1">
@@ -1118,13 +1173,22 @@ export default function HomePage() {
 
             </div>
 
-            <button
-              onClick={() => router.push("/signup/teacher")}
-              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs uppercase tracking-widest rounded-xl transition-all hover:scale-102 flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-amber-500/10 cursor-pointer"
-            >
-              <span>Join as a Teacher / Coach</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto shrink-0">
+              <button
+                onClick={() => router.push("/signup/teacher")}
+                className="w-full sm:w-auto px-5 py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs uppercase tracking-widest rounded-xl transition-all hover:scale-102 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/10 cursor-pointer"
+              >
+                <span>Join as Teacher / Coach</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => router.push("/for-institutes")}
+                className="w-full sm:w-auto px-5 py-3.5 bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase tracking-widest rounded-xl transition-all border border-white/20 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>List Your Centre</span>
+                <Building2 className="w-4 h-4 text-amber-400" />
+              </button>
+            </div>
 
           </div>
         </div>

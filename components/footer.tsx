@@ -159,6 +159,7 @@ export default function Footer() {
                 { name: "Post Requirement", href: "/request-tutor" },
                 { name: "Browse Subjects/Activities", href: "/find-tutor-nearby" },
                 { name: "Browse Locations", href: "/find-tutor-nearby" },
+                { name: "Coaching Centres", href: "/institutes" },
                 { name: "About Us", href: "/about" },
                 { name: "FAQs", href: "/faqs" },
               ].map((link) => (
@@ -180,6 +181,9 @@ export default function Footer() {
               {[
                 { name: "Join as a Teacher / Coach", href: "/signup/teacher" },
                 { name: "Teacher / Coach Login", href: "/login" },
+                { name: "For Tutors", href: "/for-tutors" },
+                { name: "For Coaches", href: "/for-coaches" },
+                { name: "For Institutes", href: "/for-institutes" },
                 { name: "Create Your Profile", href: "/signup/teacher" },
                 { name: "Benefits", href: "/signup/teacher" },
                 { name: "Success Stories", href: "/#how-it-works" },
